@@ -686,6 +686,27 @@ def _make_contour(
     return c, dx, dy, perimeter_px
 
 
+def _find_anchor_offset(z: Array1D[np.complex128]) -> float:
+    """Return the fractional sample offset of the rightmost real-axis crossing.
+
+    The descriptor phases depend on where the contour starts, so it is anchored
+    at the crossing with the largest real part (the right-facing cusp). Unlike
+    ``argmax(z.real)``, this is not a smooth maximum, so it is stable under
+    sub-pixel perturbations. Returns zero if there is no crossing.
+    """
+    y = z.imag
+    y_next = np.roll(y, -1)
+    crossing = y * y_next <= 0.0
+
+    dy = y - y_next
+    t = np.divide(y, dy, out=np.zeros_like(y), where=np.abs(dy) > 0.0)
+    x_next = np.roll(z.real, -1)
+    x_crossing = np.where(crossing, z.real + t * (x_next - z.real), -np.inf)
+
+    k = int(np.argmax(x_crossing))
+    return float(k + t[k])
+
+
 def make_fourier_features(
     binary: Array2D[np.integer[Any]],
     bbox: tuple[float, float, float, float],
@@ -728,7 +749,10 @@ def make_fourier_features(
         target_dists, dists, z.imag
     )
 
-    # symmetric low-order boundary descriptors
+    # NOTE: anchoring must happen before the centering below, which shifts the
+    # real axis used to find the crossing
+    offset = _find_anchor_offset(z)
+
     # NOTE: centering makes the m_0 coefficient zero, so it is omitted
     z = z - np.mean(z)
     if normalize:
@@ -737,12 +761,11 @@ def make_fourier_features(
             scale = 1.0
         z = z / scale
 
-    # NOTE: the phases depend on where the contour starts, so anchor it at
-    # the rightmost point, which is stable across all equi-M sets
-    z = np.roll(z, -int(np.argmax(z.real)))
-
     F = np.fft.fft(z)
     freqs = np.rint(np.fft.fftfreq(nsamples, d=1.0 / nsamples)).astype(int)
+
+    # NOTE: generalizes np.roll to a fractional shift of the starting sample
+    F = F * np.exp(2j * np.pi * freqs * offset / nsamples)
     index = {int(k): i for i, k in enumerate(freqs)}
     modes = [*range(-ncoeffs, 0), *range(1, ncoeffs + 1)]
     values = F[[index[k] for k in modes]]

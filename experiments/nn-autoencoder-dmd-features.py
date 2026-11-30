@@ -389,7 +389,7 @@ def merge(
         scan_types=scan_types,
         starts=starts,
         descrs=descrs,
-        label="AE-DMD",
+        label="Koopman AE",
     )
     log.info("Saved merged features: '%s'.", outfile)
 
