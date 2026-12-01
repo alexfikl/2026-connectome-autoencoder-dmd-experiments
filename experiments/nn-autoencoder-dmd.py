@@ -152,6 +152,8 @@ def _draw_prediction_overlay(
     in_set: torch.Tensor,
     zmask: torch.Tensor,
     bbox: tuple[float, float, float, float],
+    *,
+    label: str | None = None,
 ) -> None:
     from matplotlib.collections import LineCollection
     from matplotlib.colors import ListedColormap
@@ -200,7 +202,13 @@ def _draw_prediction_overlay(
         axis=1,
     )
     segments = np.concatenate([h_segs, v_segs], axis=0)
-    ax.add_collection(LineCollection(segments, colors="red", linewidths=2.0))  # ty: ignore[invalid-argument-type]
+    ax.add_collection(
+        LineCollection(  # ty: ignore[invalid-argument-type]
+            segments, colors="red", linewidths=2.0, label=label
+        )
+    )
+    if label is not None:
+        ax.legend(loc="upper right")
 
 
 def _plot_multiresolution(
@@ -256,8 +264,9 @@ def _plot_multiresolution(
             overwrite=overwrite,
         ) as fig:
             ax = fig.gca()
-            _draw_prediction_overlay(ax, in_set, zmask, config.bbox)
-            ax.set_title(f"IoU={float(iou):.3f})")
+            _draw_prediction_overlay(
+                ax, in_set, zmask, config.bbox, label=f"IoU = {float(iou):.3f}"
+            )
 
 
 def _plot_predict(
