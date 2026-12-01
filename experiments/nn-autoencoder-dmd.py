@@ -203,8 +203,11 @@ def _draw_prediction_overlay(
     )
     segments = np.concatenate([h_segs, v_segs], axis=0)
     ax.add_collection(
-        LineCollection(  # ty: ignore[invalid-argument-type]
-            segments, colors="red", linewidths=2.0, label=label
+        LineCollection(
+            segments,  # ty: ignore[invalid-argument-type]
+            colors="red",
+            linewidths=2.0,
+            label=label,
         )
     )
     if label is not None:
