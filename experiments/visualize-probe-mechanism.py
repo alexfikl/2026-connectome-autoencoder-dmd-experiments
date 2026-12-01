@@ -476,8 +476,8 @@ def plot_mechanism(
         r"$|\mathbf{v}_{3,2}|$",
         r"$|\mathbf{v}_{3,3}|$",
         r"$|\mathbf{v}_{3,4}|$",
-        r"$\mathbf{u}_k$ (median)",
-        r"$\mathbf{u}_k$ (max)",
+        r"$\mathbf{q}_k$ (median)",
+        r"$\mathbf{q}_k$ (max)",
     ]
 
     with figure(
