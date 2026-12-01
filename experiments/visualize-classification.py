@@ -43,7 +43,7 @@ _LABEL_TO_SHORT: dict[str, str] = {
     "landmarks": "G",
     "geometry": "G",
     "dmdc": "H",
-    "ae-dmd": "I",
+    "koopman ae": "I",
 }
 
 
